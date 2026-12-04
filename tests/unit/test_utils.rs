@@ -309,6 +309,22 @@ fn test_settings_serialization() {
     assert_eq!(deserialized.syntax_theme, SyntaxTheme::SolarizedDark);
 }
 
+#[test]
+fn test_legacy_keybindings_default_stop_generation() {
+    use lazyllama::app::Settings;
+
+    let serialized = toml::to_string(&Settings::default()).unwrap();
+    let legacy = serialized
+        .lines()
+        .filter(|line| !line.starts_with("stop_generation ="))
+        .collect::<Vec<_>>()
+        .join("\n");
+
+    let settings: Settings = toml::from_str(&legacy).unwrap();
+
+    assert_eq!(settings.keybindings.stop_generation.display(), "Esc");
+}
+
 /// Tests settings persistence cycle.
 #[test]
 fn test_settings_save_and_load_cycle() {

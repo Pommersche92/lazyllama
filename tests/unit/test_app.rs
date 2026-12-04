@@ -85,6 +85,36 @@ fn create_test_app() -> App {
     }
 }
 
+#[test]
+fn test_finish_stopped_generation_preserves_partial_response() {
+    let mut app = create_test_app();
+    app.is_loading = true;
+    app.history.push_str("YOU: Test\n\nAI: Partial response");
+
+    app.finish_generation(true);
+
+    assert!(!app.is_loading);
+    assert_eq!(
+        app.history,
+        "YOU: Test\n\nAI: Partial response\n[Generation stopped]\n---\n"
+    );
+    assert_eq!(
+        app.model_histories.get("test_model_1").map(String::as_str),
+        Some(app.history.as_str())
+    );
+}
+
+#[test]
+fn test_stop_generation_binding_matches_escape() {
+    use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+    use lazyllama::app::KeyBindings;
+
+    let binding = KeyBindings::default().stop_generation;
+
+    assert!(binding.matches(&KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)));
+    assert!(!binding.matches(&KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)));
+}
+
 /// Tests character insertion functionality in the input buffer.
 /// 
 /// Validates that:

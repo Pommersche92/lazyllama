@@ -73,41 +73,7 @@ use std::{io, time::Duration};
 ///
 /// Returns `true` if the event matches the given key combination.
 fn matches_key(key: &crossterm::event::KeyEvent, kc: &app::KeyCombination) -> bool {
-    let is_ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
-    let is_shift = key.modifiers.contains(KeyModifiers::SHIFT);
-    
-    if kc.ctrl != is_ctrl {
-        return false;
-    }
-    
-    let code_matches = match key.code {
-        KeyCode::Char(c) => {
-            if kc.shift == is_shift {
-                // Case-sensitive match
-                c.to_string() == kc.key_code || c.to_string().to_uppercase() == kc.key_code.to_uppercase()
-            } else if kc.shift && !is_shift {
-                // Binding has Shift but event doesn't - allow case match
-                c.to_uppercase().to_string() == kc.key_code.to_uppercase()
-            } else {
-                c.to_string().to_lowercase() == kc.key_code.to_lowercase()
-            }
-        }
-        KeyCode::Enter => kc.key_code.eq_ignore_ascii_case("Enter") || kc.key_code.eq_ignore_ascii_case("Return"),
-        KeyCode::Backspace => kc.key_code.eq_ignore_ascii_case("Backspace"),
-        KeyCode::Delete => kc.key_code.eq_ignore_ascii_case("Delete"),
-        KeyCode::Up => kc.key_code.eq_ignore_ascii_case("Up"),
-        KeyCode::Down => kc.key_code.eq_ignore_ascii_case("Down"),
-        KeyCode::Left => kc.key_code.eq_ignore_ascii_case("Left"),
-        KeyCode::Right => kc.key_code.eq_ignore_ascii_case("Right"),
-        KeyCode::Home => kc.key_code.eq_ignore_ascii_case("Home"),
-        KeyCode::End => kc.key_code.eq_ignore_ascii_case("End"),
-        KeyCode::PageUp => kc.key_code.eq_ignore_ascii_case("PageUp"),
-        KeyCode::PageDown => kc.key_code.eq_ignore_ascii_case("PageDown"),
-        KeyCode::Esc => kc.key_code.eq_ignore_ascii_case("Esc") || kc.key_code.eq_ignore_ascii_case("Escape"),
-        _ => false,
-    };
-    
-    code_matches && (kc.shift == is_shift || !kc.shift)
+    kc.matches(key)
 }
 
 /// Main entry point for the LazyLlama application.
