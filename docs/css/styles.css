@@ -1086,6 +1086,39 @@ kbd {
   font-weight: 700;
 }
 
+.roadmap-item-complete {
+  min-height: 2rem;
+  display: flex;
+  align-items: center;
+}
+
+.roadmap-complete-text {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: currentColor;
+}
+
+.roadmap-done-badge {
+  position: absolute;
+  left: 7.25rem;
+  top: -0.25rem;
+  padding: 0.08rem 0.55rem 0.12rem;
+  color: #15803d;
+  border: 2px solid currentColor;
+  border-radius: 0.25rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.08);
+  white-space: nowrap;
+  z-index: 1;
+}
+
 .roadmap-future {
   display: flex;
   align-items: center;

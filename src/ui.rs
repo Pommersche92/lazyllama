@@ -599,12 +599,13 @@ fn build_status_bar(app: &App, kb: &crate::app::KeyBindings, selected_model: &st
         )
     } else {
         format!(
-            " {}: Quit | {}: Settings | {}: Copy | {}: Paste | {}: Newline | {}/{}: Scroll | {}: Model [{}] ",
+            " {}: Quit | {}: Settings | {}: Copy | {}: Paste | {}: Newline | {}: Regenerate | {}/{}: Scroll | {}: Model [{}] ",
             kb.quit.short_display(),
             kb.open_settings.short_display(),
             kb.copy.short_display(),
             kb.paste.short_display(),
             kb.insert_newline.short_display(),
+            kb.regenerate_response.short_display(),
             kb.page_up.short_display(),
             kb.page_down.short_display(),
             kb.select_next_model.short_display(),

@@ -344,6 +344,12 @@ async fn main() -> Result<()> {
                 else if matches_key(&key, &kb.insert_newline) {
                     app.insert_char('\n');
                 }
+                // -- Regenerate last response (Ctrl+R) --
+                else if matches_key(&key, &kb.regenerate_response) {
+                    if !app.is_loading {
+                        app.regenerate_response(&mut terminal).await?;
+                    }
+                }
                 // -- Send query (Enter) --
                 else if matches_key(&key, &kb.send_query) {
                     if !app.input.is_empty() && !app.is_loading {

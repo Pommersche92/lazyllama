@@ -310,19 +310,23 @@ fn test_settings_serialization() {
 }
 
 #[test]
-fn test_legacy_keybindings_default_stop_generation() {
+fn test_legacy_keybindings_default_new_generation_actions() {
     use lazyllama::app::Settings;
 
     let serialized = toml::to_string(&Settings::default()).unwrap();
     let legacy = serialized
         .lines()
-        .filter(|line| !line.starts_with("stop_generation ="))
+        .filter(|line| {
+            !line.starts_with("stop_generation =")
+                && !line.starts_with("regenerate_response =")
+        })
         .collect::<Vec<_>>()
         .join("\n");
 
     let settings: Settings = toml::from_str(&legacy).unwrap();
 
     assert_eq!(settings.keybindings.stop_generation.display(), "Esc");
+    assert_eq!(settings.keybindings.regenerate_response.display(), "C-r");
 }
 
 /// Tests settings persistence cycle.

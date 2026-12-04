@@ -509,6 +509,14 @@ cargo install --path .</code></pre>
                         <span>Send message / Re-activate Autoscroll</span>
                     </div>
                     <div class="control-item">
+                        <kbd>Esc</kbd>
+                        <span>Stop the current response generation</span>
+                    </div>
+                    <div class="control-item">
+                        <kbd>Ctrl</kbd> + <kbd>R</kbd>
+                        <span>Regenerate the last response</span>
+                    </div>
+                    <div class="control-item">
                         <kbd>Shift</kbd> + <kbd>Enter</kbd>
                         <span>Insert newline (multiline input)</span>
                     </div>
@@ -657,6 +665,7 @@ send_query = "Enter"   # Enter (no modifier)</code></pre>
                                 <tbody>
                                     <tr><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);"><code>send_query</code></td><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);"><kbd>Enter</kbd></td><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);">Send message to AI</td></tr>
                                     <tr><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);"><code>stop_generation</code></td><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);"><kbd>Esc</kbd></td><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);">Stop the current response generation</td></tr>
+                                    <tr><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);"><code>regenerate_response</code></td><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);"><kbd>C-r</kbd></td><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);">Regenerate the last AI response</td></tr>
                                     <tr><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);"><code>insert_newline</code></td><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);"><kbd>S-Enter</kbd></td><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);">Insert newline in input</td></tr>
                                     <tr><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);"><code>cursor_up</code></td><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);"><kbd>↑</kbd></td><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);">Move cursor up</td></tr>
                                     <tr><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);"><code>cursor_down</code></td><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);"><kbd>↓</kbd></td><td style="padding: 0.5rem; border-bottom: 1px solid var(--border-color, #333);">Move cursor down</td></tr>
@@ -766,8 +775,8 @@ send_query = "Enter"   # Enter (no modifier)</code></pre>
                     </div>
                     <h3>Smarter Generation Controls</h3>
                     <ul class="roadmap-list">
-                        <li>Stop response generation</li>
-                        <li>Regenerate the last response</li>
+                        <li class="roadmap-item-complete"><span class="roadmap-complete-text">Stop response generation</span><span class="roadmap-done-badge">Done</span></li>
+                        <li class="roadmap-item-complete"><span class="roadmap-complete-text">Regenerate the last response</span><span class="roadmap-done-badge">Done</span></li>
                         <li>Browse and search prompt history</li>
                         <li>Copy code blocks directly</li>
                     </ul>

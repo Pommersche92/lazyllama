@@ -79,6 +79,7 @@ All keybindings are **fully configurable** via the settings.toml file. See [Conf
 | --- | --- |
 | `Enter` | Send message / Re-activate Autoscroll |
 | `Esc` | Stop the current response generation |
+| `C-r` | Regenerate the last response |
 | `Shift` + `Enter` | Insert newline (multiline input) |
 | `C-q` | Quit application safely |
 | `C-o` | Open settings dialog (theme selection) |
@@ -157,6 +158,7 @@ select_next_model = "C-Down"
 select_previous_model = "C-Up"
 send_query = "Enter"
 stop_generation = "Esc"
+regenerate_response = "C-r"
 insert_newline = "S-Enter"
 cursor_up = "Up"
 cursor_down = "Down"
@@ -286,6 +288,11 @@ This project is licensed under the **GPL-2.0-or-later**. See the [LICENSE](LICEN
 
 ### v0.5.4 - ??? 2026
 
+* **🔄 Regenerate Response**: Re-run the final prompt without duplicating it
+  * Press `Ctrl+R` by default to replace the latest AI response
+  * The previous response remains intact if the new request cannot connect
+  * Partial responses can still be stopped with the configured stop shortcut
+  * The shortcut is fully configurable as `regenerate_response`
 * **⏹ Stop Response Generation**: Running responses can now be cancelled from the keyboard
   * Press `Esc` by default to stop the active Ollama stream
   * Already generated text remains visible and is marked as stopped
@@ -463,8 +470,8 @@ This project is licensed under the **GPL-2.0-or-later**. See the [LICENSE](LICEN
 
 ### Next Minor Release
 
-* Stop response generation
-* Regenerate the last response
+* [x] Stop response generation
+* [x] Regenerate the last response
 * Browse and search prompt history
 * Copy code blocks directly
 

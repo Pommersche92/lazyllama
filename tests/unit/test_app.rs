@@ -64,6 +64,7 @@ fn create_test_app() -> App {
         model_cursors: HashMap::new(),
         model_selections: HashMap::new(),
         model_histories: HashMap::new(),
+        model_last_prompts: HashMap::new(),
         model_scrolls: HashMap::new(),
         scroll: 0,
         input_scroll: 0,
@@ -113,6 +114,37 @@ fn test_stop_generation_binding_matches_escape() {
 
     assert!(binding.matches(&KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)));
     assert!(!binding.matches(&KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)));
+}
+
+#[test]
+fn test_regeneration_target_uses_saved_multiline_prompt() {
+    let mut app = create_test_app();
+    let prompt = "Explain this:\n\nYOU: is text\nAI: too";
+    app.model_last_prompts
+        .insert("test_model_1".to_string(), prompt.to_string());
+    app.history = format!(
+        "\nYOU: Earlier\n\nAI: Earlier response\n---\n\nYOU: {}\n\nAI: Final response\n---\n",
+        prompt
+    );
+
+    let target = app.regeneration_target().unwrap();
+
+    assert_eq!(target.0, prompt);
+    assert_eq!(
+        &app.history[target.1..],
+        "Final response\n---\n"
+    );
+}
+
+#[test]
+fn test_regeneration_target_falls_back_to_history() {
+    let mut app = create_test_app();
+    app.history = "\nYOU: Write a test\n\nAI: done\n---\n".to_string();
+
+    let (prompt, response_start) = app.regeneration_target().unwrap();
+
+    assert_eq!(prompt, "Write a test");
+    assert_eq!(&app.history[response_start..], "done\n---\n");
 }
 
 /// Tests character insertion functionality in the input buffer.

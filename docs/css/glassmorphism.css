@@ -1017,6 +1017,10 @@
   color: var(--glass-text-secondary);
 }
 
+[data-design="glassmorphism"] .roadmap-complete-text {
+  color: var(--glass-text-muted);
+}
+
 [data-design="glassmorphism"] .roadmap-status {
   color: var(--glass-text-primary);
   background: var(--glass-bg-secondary);
@@ -1026,6 +1030,32 @@
 [data-design="glassmorphism"] .roadmap-step-number,
 [data-design="glassmorphism"] .roadmap-list li::before {
   color: var(--glass-color-accent-bright);
+}
+
+[data-design="glassmorphism"] .roadmap-done-badge {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.9);
+  background: rgba(20, 184, 166, 0.12);
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.18);
+  text-shadow: 0 0 8px rgba(74, 222, 128, 0.28);
+}
+
+[data-theme="light"][data-design="glassmorphism"] .roadmap-done-badge {
+  color: #15803d;
+  border-color: rgba(21, 128, 61, 0.8);
+  background: rgba(220, 252, 231, 0.7);
+  box-shadow: 0 2px 8px rgba(21, 128, 61, 0.12);
+  text-shadow: none;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-theme="auto"][data-design="glassmorphism"] .roadmap-done-badge {
+    color: #15803d;
+    border-color: rgba(21, 128, 61, 0.8);
+    background: rgba(220, 252, 231, 0.7);
+    box-shadow: 0 2px 8px rgba(21, 128, 61, 0.12);
+    text-shadow: none;
+  }
 }
 
 [data-design="glassmorphism"] .roadmap-future-icon {
