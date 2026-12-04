@@ -452,6 +452,31 @@ This project is licensed under the **GPL-2.0-or-later**. See the [LICENSE](LICEN
 * Smart scrolling with autoscroll/manual modes
 * Model selection and automatic logging
 
+## 🗺️ Roadmap
+
+### Next Minor Release
+
+* Stop response generation
+* Regenerate the last response
+* Browse and search prompt history
+* Copy code blocks directly
+
+### Chat and Session Management
+
+* Restore and continue saved chats
+* Full-text search across conversations
+* Generate and edit chat titles
+* Export chats as Markdown or plain text
+
+### Expanded Assistant Workflow
+
+* Create reusable profiles and system prompts
+* Add files and folders as context
+* Introduce a command palette
+* Display context usage and performance metrics
+
+Future roadmap ideas include side-by-side model comparisons, local retrieval-augmented generation (RAG), and fully customizable TUI themes.
+
 ---
 
 *Developed with ❤️ in the black forest.*

@@ -742,6 +742,11 @@
   position: relative;
 }
 
+[data-design="glassmorphism"] .roadmap {
+  background: transparent;
+  position: relative;
+}
+
 [data-design="glassmorphism"] .links {
   background: transparent;
   position: relative;
@@ -980,6 +985,51 @@
   transform: translateX(10px);
   color: var(--glass-color-accent-bright);
   text-shadow: 0 0 20px rgba(168, 85, 247, 0.8);
+}
+
+/* ===== ROADMAP ===== */
+[data-design="glassmorphism"] .roadmap-card,
+[data-design="glassmorphism"] .roadmap-future {
+  background: var(--glass-bg-card);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+[data-design="glassmorphism"] .roadmap-card {
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+[data-design="glassmorphism"] .roadmap-card:hover {
+  background: var(--glass-bg-card-hover);
+  border-color: var(--glass-border-hover);
+  transform: translateY(-8px);
+  box-shadow: var(--glass-shadow-lg), 0 0 30px rgba(59, 130, 246, 0.3);
+}
+
+[data-design="glassmorphism"] .roadmap-card h3,
+[data-design="glassmorphism"] .roadmap-future strong {
+  color: var(--glass-text-primary);
+}
+
+[data-design="glassmorphism"] .roadmap-list li,
+[data-design="glassmorphism"] .roadmap-future p {
+  color: var(--glass-text-secondary);
+}
+
+[data-design="glassmorphism"] .roadmap-status {
+  color: var(--glass-text-primary);
+  background: var(--glass-bg-secondary);
+  border-color: var(--glass-border);
+}
+
+[data-design="glassmorphism"] .roadmap-step-number,
+[data-design="glassmorphism"] .roadmap-list li::before {
+  color: var(--glass-color-accent-bright);
+}
+
+[data-design="glassmorphism"] .roadmap-future-icon {
+  filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.7));
 }
 
 /* ===== FOOTER ===== */
