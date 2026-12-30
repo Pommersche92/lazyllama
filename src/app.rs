@@ -34,13 +34,14 @@
 //! - State persistence across model switches
 
 use anyhow::Result;
+use ollama_rs::generation::completion::GenerationResponseStream;
 use ollama_rs::{generation::completion::request::GenerationRequest, Ollama};
 use ratatui::{backend::CrosstermBackend, widgets::ListState, Terminal};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::env;
 use std::io;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use tokio_stream::StreamExt;
 
 /// The current installed version of the application, read from Cargo.toml at compile time.
@@ -207,6 +208,51 @@ impl KeyCombination {
         result.push_str(&self.key_code);
         result
     }
+
+    /// Returns whether a terminal key event matches this key combination.
+    pub fn matches(&self, key: &crossterm::event::KeyEvent) -> bool {
+        use crossterm::event::{KeyCode, KeyModifiers};
+
+        let is_ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+        let is_shift = key.modifiers.contains(KeyModifiers::SHIFT);
+        if self.ctrl != is_ctrl {
+            return false;
+        }
+
+        let code_matches = match key.code {
+            KeyCode::Char(c) => {
+                if self.shift == is_shift {
+                    c.to_string() == self.key_code
+                        || c.to_string().to_uppercase() == self.key_code.to_uppercase()
+                } else if self.shift && !is_shift {
+                    c.to_uppercase().to_string() == self.key_code.to_uppercase()
+                } else {
+                    c.to_string().to_lowercase() == self.key_code.to_lowercase()
+                }
+            }
+            KeyCode::Enter => {
+                self.key_code.eq_ignore_ascii_case("Enter")
+                    || self.key_code.eq_ignore_ascii_case("Return")
+            }
+            KeyCode::Backspace => self.key_code.eq_ignore_ascii_case("Backspace"),
+            KeyCode::Delete => self.key_code.eq_ignore_ascii_case("Delete"),
+            KeyCode::Up => self.key_code.eq_ignore_ascii_case("Up"),
+            KeyCode::Down => self.key_code.eq_ignore_ascii_case("Down"),
+            KeyCode::Left => self.key_code.eq_ignore_ascii_case("Left"),
+            KeyCode::Right => self.key_code.eq_ignore_ascii_case("Right"),
+            KeyCode::Home => self.key_code.eq_ignore_ascii_case("Home"),
+            KeyCode::End => self.key_code.eq_ignore_ascii_case("End"),
+            KeyCode::PageUp => self.key_code.eq_ignore_ascii_case("PageUp"),
+            KeyCode::PageDown => self.key_code.eq_ignore_ascii_case("PageDown"),
+            KeyCode::Esc => {
+                self.key_code.eq_ignore_ascii_case("Esc")
+                    || self.key_code.eq_ignore_ascii_case("Escape")
+            }
+            _ => false,
+        };
+
+        code_matches && (self.shift == is_shift || !self.shift)
+    }
     
     /// Returns a short display string suitable for status bars.
     pub fn short_display(&self) -> String {
@@ -256,6 +302,7 @@ impl From<KeyCombination> for String {
 /// Each field represents a specific action and its associated key combination.
 /// All fields have sensible defaults matching the traditional LazyLlama keybindings.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub struct KeyBindings {
     pub quit: KeyCombination,
     pub clear_history: KeyCombination,
@@ -266,6 +313,8 @@ pub struct KeyBindings {
     pub select_next_model: KeyCombination,
     pub select_previous_model: KeyCombination,
     pub send_query: KeyCombination,
+    pub stop_generation: KeyCombination,
+    pub regenerate_response: KeyCombination,
     pub insert_newline: KeyCombination,
     pub cursor_up: KeyCombination,
     pub cursor_down: KeyCombination,
@@ -306,6 +355,8 @@ impl KeyBindings {
             "select_next_model" => Some(&self.select_next_model),
             "select_previous_model" => Some(&self.select_previous_model),
             "send_query" => Some(&self.send_query),
+            "stop_generation" => Some(&self.stop_generation),
+            "regenerate_response" => Some(&self.regenerate_response),
             "insert_newline" => Some(&self.insert_newline),
             "cursor_up" => Some(&self.cursor_up),
             "cursor_down" => Some(&self.cursor_down),
@@ -347,6 +398,8 @@ impl KeyBindings {
             "select_next_model" => self.select_next_model = kc,
             "select_previous_model" => self.select_previous_model = kc,
             "send_query" => self.send_query = kc,
+            "stop_generation" => self.stop_generation = kc,
+            "regenerate_response" => self.regenerate_response = kc,
             "insert_newline" => self.insert_newline = kc,
             "cursor_up" => self.cursor_up = kc,
             "cursor_down" => self.cursor_down = kc,
@@ -388,6 +441,8 @@ impl KeyBindings {
             ("select_next_model", "Next Model"),
             ("select_previous_model", "Previous Model"),
             ("send_query", "Send Query"),
+            ("stop_generation", "Stop Generation"),
+            ("regenerate_response", "Regenerate Response"),
             ("insert_newline", "Insert Newline"),
             ("cursor_up", "Cursor Up"),
             ("cursor_down", "Cursor Down"),
@@ -429,6 +484,8 @@ impl Default for KeyBindings {
             select_next_model: KeyCombination::parse("C-Down").unwrap(),
             select_previous_model: KeyCombination::parse("C-Up").unwrap(),
             send_query: KeyCombination::parse("Enter").unwrap(),
+            stop_generation: KeyCombination::parse("Esc").unwrap(),
+            regenerate_response: KeyCombination::parse("C-r").unwrap(),
             insert_newline: KeyCombination::parse("S-Enter").unwrap(),
             cursor_up: KeyCombination::parse("Up").unwrap(),
             cursor_down: KeyCombination::parse("Down").unwrap(),
@@ -504,6 +561,8 @@ pub struct App {
     pub model_selections: HashMap<String, Option<usize>>,
     /// Separate conversation histories maintained for each LLM model.
     pub model_histories: HashMap<String, String>,
+    /// Last submitted prompt for each LLM model.
+    pub model_last_prompts: HashMap<String, String>,
     /// Separate scroll positions maintained for each LLM model.
     pub model_scrolls: HashMap<String, u16>,
     /// Current vertical scroll position in the conversation history.
@@ -591,6 +650,7 @@ impl App {
             model_cursors: HashMap::new(),
             model_selections: HashMap::new(),
             model_histories: HashMap::new(),
+            model_last_prompts: HashMap::new(),
             model_scrolls: HashMap::new(),
             scroll: 0,
             input_scroll: 0,
@@ -645,6 +705,7 @@ impl App {
                 self.model_cursors.entry(model.clone()).or_insert(0);
                 self.model_selections.entry(model.clone()).or_insert(None);
                 self.model_histories.entry(model.clone()).or_insert_with(String::new);
+                self.model_last_prompts.entry(model.clone()).or_insert_with(String::new);
                 self.model_scrolls.entry(model.clone()).or_insert(0);
             }
             
@@ -1728,6 +1789,7 @@ impl App {
         if let Some(i) = self.list_state.selected() {
             let model = self.models[i].clone();
             let prompt = self.input.clone();
+            self.model_last_prompts.insert(model.clone(), prompt.clone());
 
             self.history.push_str(&format!("\nYOU: {}\n\nAI: ", prompt));
             self.input.clear();
@@ -1740,23 +1802,146 @@ impl App {
             self.autoscroll = true;
 
             let request = GenerationRequest::new(model.clone(), prompt);
-            let mut stream = self.ollama.generate_stream(request).await?;
+            let mut stream = match self.ollama.generate_stream(request).await {
+                Ok(stream) => stream,
+                Err(error) => {
+                    self.finish_generation(false);
+                    return Err(error.into());
+                }
+            };
+            self.consume_response_stream(terminal, &mut stream).await
+        } else {
+            Ok(())
+        }
+    }
 
-            while let Some(res) = stream.next().await {
-                if let Ok(responses) = res {
+    /// Regenerates the final response in the current model's conversation.
+    ///
+    /// The previous answer is only removed after Ollama accepts the new request,
+    /// so a connection failure leaves the existing conversation intact.
+    pub async fn regenerate_response(
+        &mut self,
+        terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
+    ) -> Result<()> {
+        let Some(i) = self.list_state.selected() else {
+            return Ok(());
+        };
+        let model = self.models[i].clone();
+        let Some((prompt, response_start)) = self.regeneration_target() else {
+            return Ok(());
+        };
+
+        let request = GenerationRequest::new(model, prompt);
+        let mut stream = self.ollama.generate_stream(request).await?;
+
+        self.history.truncate(response_start);
+        self.is_loading = true;
+        self.autoscroll = true;
+        self.save_current_model_buffers();
+        self.consume_response_stream(terminal, &mut stream).await
+    }
+
+    /// Returns the final prompt and response offset for regeneration.
+    pub fn regeneration_target(&self) -> Option<(String, usize)> {
+        let model = self
+            .list_state
+            .selected()
+            .and_then(|index| self.models.get(index))?;
+        let saved_prompt = self.model_last_prompts.get(model).filter(|prompt| !prompt.is_empty());
+
+        if let Some(prompt) = saved_prompt {
+            let exchange = format!("\nYOU: {}\n\nAI: ", prompt);
+            if let Some(exchange_start) = self.history.rfind(&exchange) {
+                return Some((prompt.clone(), exchange_start + exchange.len()));
+            }
+        }
+
+        const USER_MARKER: &str = "\nYOU: ";
+        const RESPONSE_MARKER: &str = "\n\nAI: ";
+        let response_marker_start = self.history.rfind(RESPONSE_MARKER)?;
+        let user_marker_start = self.history[..response_marker_start].rfind(USER_MARKER)?;
+        let prompt_start = user_marker_start + USER_MARKER.len();
+        let prompt = self.history[prompt_start..response_marker_start].to_string();
+
+        if prompt.is_empty() {
+            None
+        } else {
+            Some((
+                prompt,
+                response_marker_start + RESPONSE_MARKER.len(),
+            ))
+        }
+    }
+
+    async fn consume_response_stream(
+        &mut self,
+        terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
+        stream: &mut GenerationResponseStream,
+    ) -> Result<()> {
+        let stop_binding = self.settings.keybindings.stop_generation.clone();
+        let mut generation_stopped = false;
+        let mut operation_error = None;
+
+        loop {
+            match crossterm::event::poll(Duration::ZERO) {
+                Ok(true) => match crossterm::event::read() {
+                    Ok(crossterm::event::Event::Key(key))
+                        if key.kind == crossterm::event::KeyEventKind::Press
+                            && stop_binding.matches(&key) =>
+                    {
+                        generation_stopped = true;
+                        break;
+                    }
+                    Ok(_) => {}
+                    Err(error) => {
+                        operation_error = Some(error.into());
+                        break;
+                    }
+                },
+                Ok(false) => {}
+                Err(error) => {
+                    operation_error = Some(error.into());
+                    break;
+                }
+            }
+
+            match tokio::time::timeout(Duration::from_millis(50), stream.next()).await {
+                Ok(Some(Ok(responses))) => {
                     for resp in responses {
                         self.history.push_str(&resp.response);
                     }
-                    terminal.draw(|f| crate::ui::ui(f, self))?;
+                    if let Err(error) = terminal.draw(|f| crate::ui::ui(f, self)) {
+                        operation_error = Some(error.into());
+                        break;
+                    }
+                }
+                Ok(Some(Err(_))) => {}
+                Ok(None) => break,
+                Err(_) => {
+                    if let Err(error) = terminal.draw(|f| crate::ui::ui(f, self)) {
+                        operation_error = Some(error.into());
+                        break;
+                    }
                 }
             }
-            self.history.push_str("\n---\n");
-            self.is_loading = false;
-            
-            // Speichere die finale History für dieses Modell
-            self.save_current_model_buffers();
+        }
+
+        self.finish_generation(generation_stopped);
+
+        if let Some(error) = operation_error {
+            return Err(error);
         }
         Ok(())
+    }
+
+    /// Finalizes a completed or cancelled response and persists its partial history.
+    pub fn finish_generation(&mut self, was_stopped: bool) {
+        if was_stopped {
+            self.history.push_str("\n[Generation stopped]");
+        }
+        self.history.push_str("\n---\n");
+        self.is_loading = false;
+        self.save_current_model_buffers();
     }
 
     /// Checks for a newer version of LazyLlama on GitHub Releases.

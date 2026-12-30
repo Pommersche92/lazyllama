@@ -78,6 +78,8 @@ All keybindings are **fully configurable** via the settings.toml file. See [Conf
 | Key | Action |
 | --- | --- |
 | `Enter` | Send message / Re-activate Autoscroll |
+| `Esc` | Stop the current response generation |
+| `C-r` | Regenerate the last response |
 | `Shift` + `Enter` | Insert newline (multiline input) |
 | `C-q` | Quit application safely |
 | `C-o` | Open settings dialog (theme selection) |
@@ -155,6 +157,8 @@ open_settings = "C-o"
 select_next_model = "C-Down"
 select_previous_model = "C-Up"
 send_query = "Enter"
+stop_generation = "Esc"
+regenerate_response = "C-r"
 insert_newline = "S-Enter"
 cursor_up = "Up"
 cursor_down = "Down"
@@ -284,6 +288,16 @@ This project is licensed under the **GPL-2.0-or-later**. See the [LICENSE](LICEN
 
 ### v0.5.4 - ??? 2026
 
+* **🔄 Regenerate Response**: Re-run the final prompt without duplicating it
+  * Press `Ctrl+R` by default to replace the latest AI response
+  * The previous response remains intact if the new request cannot connect
+  * Partial responses can still be stopped with the configured stop shortcut
+  * The shortcut is fully configurable as `regenerate_response`
+* **⏹ Stop Response Generation**: Running responses can now be cancelled from the keyboard
+  * Press `Esc` by default to stop the active Ollama stream
+  * Already generated text remains visible and is marked as stopped
+  * The shortcut is fully configurable as `stop_generation`
+  * The UI shows the active stop shortcut while a response is being generated
 * **🦙 Version Update Check**: LazyLlama now checks for new versions on startup
   * Automatically fetches the latest release version from GitHub API
   * Shows a popup dialog if a newer version is available
@@ -451,6 +465,31 @@ This project is licensed under the **GPL-2.0-or-later**. See the [LICENSE](LICEN
 * Markdown and code highlighting
 * Smart scrolling with autoscroll/manual modes
 * Model selection and automatic logging
+
+## 🗺️ Roadmap
+
+### Next Minor Release
+
+* [x] Stop response generation
+* [x] Regenerate the last response
+* Browse and search prompt history
+* Copy code blocks directly
+
+### Chat and Session Management
+
+* Restore and continue saved chats
+* Full-text search across conversations
+* Generate and edit chat titles
+* Export chats as Markdown or plain text
+
+### Expanded Assistant Workflow
+
+* Create reusable profiles and system prompts
+* Add files and folders as context
+* Introduce a command palette
+* Display context usage and performance metrics
+
+Future roadmap ideas include side-by-side model comparisons, local retrieval-augmented generation (RAG), and fully customizable TUI themes.
 
 ---
 

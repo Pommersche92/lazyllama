@@ -438,7 +438,11 @@ pub fn ui(f: &mut Frame, app: &mut App) {
     let spinner_frames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
     let frame_idx = (app.start_time.elapsed().as_millis() / 100) as usize % spinner_frames.len();
     let input_title = if app.is_loading {
-        format!(" {} AI is thinking... ", spinner_frames[frame_idx])
+        format!(
+            " {} AI is thinking... ({} to stop) ",
+            spinner_frames[frame_idx],
+            app.settings.keybindings.stop_generation.short_display()
+        )
     } else {
         " > Input ".into()
     };
@@ -587,18 +591,27 @@ pub fn ui(f: &mut Frame, app: &mut App) {
 
 /// Builds the status bar text with dynamic keybinding display.
 fn build_status_bar(app: &App, kb: &crate::app::KeyBindings, selected_model: &str, total_lines: u16, visible_height: u16) -> String {
-    let mut status = format!(
-        " {}: Quit | {}: Settings | {}: Copy | {}: Paste | {}: Newline | {}/{}: Scroll | {}: Model [{}] ",
-        kb.quit.short_display(),
-        kb.open_settings.short_display(),
-        kb.copy.short_display(),
-        kb.paste.short_display(),
-        kb.insert_newline.short_display(),
-        kb.page_up.short_display(),
-        kb.page_down.short_display(),
-        kb.select_next_model.short_display(),
-        selected_model
-    );
+    let mut status = if app.is_loading {
+        format!(
+            " {}: Stop generation | Model [{}] ",
+            kb.stop_generation.short_display(),
+            selected_model
+        )
+    } else {
+        format!(
+            " {}: Quit | {}: Settings | {}: Copy | {}: Paste | {}: Newline | {}: Regenerate | {}/{}: Scroll | {}: Model [{}] ",
+            kb.quit.short_display(),
+            kb.open_settings.short_display(),
+            kb.copy.short_display(),
+            kb.paste.short_display(),
+            kb.insert_newline.short_display(),
+            kb.regenerate_response.short_display(),
+            kb.page_up.short_display(),
+            kb.page_down.short_display(),
+            kb.select_next_model.short_display(),
+            selected_model
+        )
+    };
     if app.debug_keys {
         let max_scroll = total_lines.saturating_sub(visible_height);
         let last_key = app.debug_last_key.as_deref().unwrap_or("-");
