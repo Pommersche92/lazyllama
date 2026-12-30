@@ -14,6 +14,7 @@
   * `MANUAL SCROLL`: Locks the view (🔒) when you use PageUp/Down, allowing you to read previous messages undisturbed.
 * **Model Management:** Easily switch between installed Ollama models using Ctrl+arrow keys with **separate input/output buffers per model**.
 * **Smart Buffer Management:** Each LLM maintains its own chat history, input text, and scroll position.
+* **Update Notifications:** LazyLlama checks for newer releases on startup and displays an unobtrusive version dialog.
 * **Automatic Logging:** Every chat session is automatically saved as a text file in `~/.local/share/lazyllama/` (both combined and per-model histories).
 * **Configurable Keybindings:** All keyboard shortcuts can be customized via the settings.toml config file.
 * **Performance:** Built with Rust and Ratatui for ultra-low latency and minimal resource footprint.
@@ -233,9 +234,9 @@ Online documentation and more resources are available at [lazyllama.app](https:/
 
 ## 🧪 Testing
 
-LazyLlama features a comprehensive test suite with 88 tests covering all functionality:
+LazyLlama features a comprehensive test suite with 97 tests covering all functionality:
 
-* **Unit Tests**: 72 modularized tests for individual components
+* **Unit Tests**: 81 modularized tests for individual components
 * **Integration Tests**: 7 end-to-end tests for component interaction
 * **Doc Tests**: 9 documentation tests (6 active, 3 ignored)
 * **Performance Benchmarks**: Continuous performance monitoring
@@ -286,7 +287,7 @@ This project is licensed under the **GPL-2.0-or-later**. See the [LICENSE](LICEN
 
 ## 📝 Changelog
 
-### v0.5.4 - ??? 2026
+### v0.5.4 - December 2026
 
 * **🔄 Regenerate Response**: Re-run the final prompt without duplicating it
   * Press `Ctrl+R` by default to replace the latest AI response
@@ -304,6 +305,10 @@ This project is licensed under the **GPL-2.0-or-later**. See the [LICENSE](LICEN
   * Displays current vs. latest version comparison
   * Dismiss the dialog with Esc
   * Network errors are silently ignored — no disruption if offline
+* **📦 Dependency and AUR Packaging Updates**: Refreshed the Rust dependency graph
+  * Updated all direct dependencies, including `dirs` 7, `pulldown-cmark` 0.13, and `toml` 1.2
+  * Switched the `ollama-rs` client to rustls and removed the OpenSSL/native-tls dependency path
+  * The AUR source package no longer requires OpenSSL development files through `openssl-sys`
 
 ### v0.5.3 - July 2026
 
@@ -468,10 +473,11 @@ This project is licensed under the **GPL-2.0-or-later**. See the [LICENSE](LICEN
 
 ## 🗺️ Roadmap
 
-### Next Minor Release
+### Smarter Generation and Release Updates
 
 * [x] Stop response generation
 * [x] Regenerate the last response
+* [x] Notify about newer releases on startup
 * Browse and search prompt history
 * Copy code blocks directly
 

@@ -1196,7 +1196,7 @@ fn test_version_greater() {
 /// Tests that the VERSION constant is set correctly from Cargo.toml.
 #[test]
 fn test_version_constant() {
-    assert_eq!(lazyllama::app::VERSION, "0.5.3");
+    assert_eq!(lazyllama::app::VERSION, "0.5.4");
 }
 
 /// Tests that the version check fields are initialized correctly in the test app.
